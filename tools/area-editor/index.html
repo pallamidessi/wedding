@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Stay area editor</title>
+<link rel="stylesheet" href="/site/static/vendor/leaflet/leaflet.css" />
+<style>
+  html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, sans-serif; }
+  #map { position: absolute; inset: 0 320px 0 0; }
+  aside { position: absolute; top: 0; right: 0; bottom: 0; width: 320px; box-sizing: border-box;
+          padding: 16px; background: #faf6ec; border-left: 1px solid #ddd; overflow: auto; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  ul { padding-left: 18px; margin: 8px 0 14px; color: #444; }
+  button { font: inherit; padding: 6px 10px; margin: 0 6px 6px 0; border: 1px solid #1d1c1a;
+           background: #fff; border-radius: 6px; cursor: pointer; }
+  button.primary { background: #1d1c1a; color: #fff; }
+  #status { color: #13868c; min-height: 1.4em; }
+  textarea { width: 100%; height: 160px; font: 11px ui-monospace, monospace; }
+  .vx { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #1f45c8;
+        box-sizing: border-box; margin: -7px 0 0 -7px; }
+  .mid { width: 10px; height: 10px; border-radius: 50%; background: rgba(31,69,200,.35);
+         border: 1px solid #fff; box-sizing: border-box; margin: -5px 0 0 -5px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<aside>
+  <h1>Staying in Strasbourg: area</h1>
+  <ul>
+    <li><b>Drag</b> a white point to move it</li>
+    <li><b>Drag</b> a small faded dot to add a point</li>
+    <li><b>Double-click</b> a point to delete it</li>
+    <li><b>Ctrl/Cmd+Z</b> to undo</li>
+  </ul>
+  <button class="primary" id="done">I'm done</button>
+  <button id="undo">Undo</button>
+  <button id="reset">Reset to site version</button>
+  <p id="status"></p>
+  <p><span id="count"></span> points (your edits autosave in this browser)</p>
+  <textarea id="out" readonly></textarea>
+</aside>
+<script src="/site/static/vendor/leaflet/leaflet.js"></script>
+<script>
+const KEY = "stayAreaDraft";
+let site = [], pts = [], history = [];
+const map = L.map("map", { doubleClickZoom: false });
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+const poly = L.polygon([], { color: "#1f45c8", weight: 3, fillOpacity: 0.12 }).addTo(map);
+const handles = L.layerGroup().addTo(map);
+const vIcon = L.divIcon({ className: "", html: '<div class="vx"></div>', iconSize: [0, 0] });
+const mIcon = L.divIcon({ className: "", html: '<div class="mid"></div>', iconSize: [0, 0] });
+const r5 = (n) => Math.round(n * 1e5) / 1e5;
+
+function snapshot() { history.push(JSON.stringify(pts)); if (history.length > 200) history.shift(); }
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(pts));
+  document.getElementById("out").value = JSON.stringify(pts);
+  document.getElementById("count").textContent = pts.length;
+}
+function draw() {
+  poly.setLatLngs(pts);
+  handles.clearLayers();
+  pts.forEach((p, i) => {
+    const m = L.marker(p, { icon: vIcon, draggable: true }).addTo(handles);
+    m.on("dragstart", snapshot);
+    m.on("drag", (e) => { pts[i] = [r5(e.latlng.lat), r5(e.latlng.lng)]; poly.setLatLngs(pts); });
+    m.on("dragend", () => { save(); draw(); });
+    m.on("dblclick", () => { if (pts.length <= 3) return; snapshot(); pts.splice(i, 1); save(); draw(); });
+    const q = pts[(i + 1) % pts.length];
+    const mid = L.marker([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], { icon: mIcon, draggable: true }).addTo(handles);
+    mid.on("dragstart", () => { snapshot(); pts.splice(i + 1, 0, [p[0], p[1]]); });
+    mid.on("drag", (e) => { pts[i + 1] = [r5(e.latlng.lat), r5(e.latlng.lng)]; poly.setLatLngs(pts); });
+    mid.on("dragend", () => { save(); draw(); });
+  });
+}
+function undo() { if (!history.length) return; pts = JSON.parse(history.pop()); save(); draw(); }
+document.getElementById("undo").onclick = undo;
+document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); undo(); } });
+document.getElementById("reset").onclick = () => { snapshot(); pts = JSON.parse(JSON.stringify(site)); save(); draw(); };
+document.getElementById("done").onclick = () => {
+  window.stayAreaDone = true;
+  document.getElementById("status").textContent = "Saved. Tell Claude you're done and it will copy this into the site.";
+};
+
+fetch("/site/static/js/script.js").then((r) => r.text()).then((js) => {
+  site = JSON.parse(js.match(/const STAY_AREA = (\[\[.*?\]\]);/s)[1]);
+  const draft = localStorage.getItem(KEY);
+  pts = draft ? JSON.parse(draft) : JSON.parse(JSON.stringify(site));
+  map.invalidateSize();
+  map.fitBounds(L.polygon(pts).getBounds(), { padding: [30, 30] });
+  save(); draw();
+});
+</script>
+</body>
+</html>

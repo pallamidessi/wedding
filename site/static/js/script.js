@@ -146,3 +146,61 @@ if (venueWall && lightbox && typeof lightbox.showModal === "function") {
     if (event.key === "ArrowRight") show(current + 1);
   });
 }
+
+// "Staying in Strasbourg" map: the area we recommend, drawn on a real map.
+// Created lazily the first time the map scrolls into view (it lives in a
+// hidden view/tab until then, and Leaflet needs a visible box to size itself).
+const STAY_AREA = [[48.5782, 7.74759], [48.5783, 7.74664], [48.57869, 7.74471], [48.57925, 7.74388], [48.57999, 7.74306], [48.58063, 7.74257], [48.58108, 7.74193], [48.58111, 7.74083], [48.58098, 7.74015], [48.581, 7.73992], [48.58053, 7.73858], [48.58083, 7.73833], [48.58118, 7.73835], [48.58134, 7.73825], [48.58145, 7.73834], [48.582, 7.7384], [48.5822, 7.73828], [48.5824, 7.73849], [48.58269, 7.73843], [48.58398, 7.74025], [48.58398, 7.74053], [48.58424, 7.74096], [48.58431, 7.74168], [48.58691, 7.74767], [48.58691, 7.74796], [48.58716, 7.74835], [48.58732, 7.74832], [48.58812, 7.74906], [48.58889, 7.75026], [48.58938, 7.75109], [48.58954, 7.75189], [48.58855, 7.75421], [48.58727, 7.75915], [48.58715, 7.75931], [48.58698, 7.75918], [48.58615, 7.7592], [48.58595, 7.75929], [48.5856, 7.75923], [48.58525, 7.75944], [48.58444, 7.76081], [48.5841, 7.76163], [48.58379, 7.76141], [48.58348, 7.76107], [48.58331, 7.7609], [48.58285, 7.7606], [48.58138, 7.76154], [48.57945, 7.76085], [48.57842, 7.75935], [48.57709, 7.75832], [48.57547, 7.75703], [48.57544, 7.75485], [48.57527, 7.75364], [48.57797, 7.7512], [48.57847, 7.74937], [48.57824, 7.74854]];
+const STAY_PLACES = [
+  { name: "Train station", at: [48.58529, 7.73392] },
+  { name: "Place des Halles", at: [48.58746, 7.74238] },
+  { name: "Place Kléber", at: [48.58331, 7.74596] },
+  { name: "Cathedral", at: [48.58189, 7.75105] },
+  { name: "Civil ceremony · Mairie", at: [48.5849, 7.75103], main: true },
+];
+
+const stayMapEl = document.getElementById("stayMap");
+if (stayMapEl && window.L && "IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+
+    const map = L.map(stayMapEl, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
+    const area = L.polygon(STAY_AREA, {
+      color: "#1f45c8",
+      weight: 3.5,
+      opacity: 0.95,
+      fillColor: "#2f7be0",
+      fillOpacity: 0.12,
+      lineJoin: "round",
+      smoothFactor: 0.5,
+    }).addTo(map);
+
+    STAY_PLACES.forEach(({ name, at, main }) => {
+      L.circleMarker(at, {
+        radius: main ? 9 : 6,
+        color: "#fff",
+        weight: main ? 3 : 2,
+        fillColor: main ? "#1f45c8" : "#d8283b",
+        fillOpacity: 1,
+      })
+        .addTo(map)
+        .bindTooltip(name, {
+          permanent: true,
+          direction: "top",
+          offset: [0, main ? -9 : -6],
+          className: main ? "stay-label stay-label-main" : "stay-label",
+        });
+    });
+
+    const bounds = area.getBounds().extend(STAY_PLACES[0].at);
+    map.fitBounds(bounds, { padding: [52, 22] });
+  });
+  observer.observe(stayMapEl);
+}

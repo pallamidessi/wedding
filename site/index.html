@@ -14,7 +14,8 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&family=Caveat:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="static/css/styles.css?v=27" />
+    <link rel="stylesheet" href="static/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="static/css/styles.css?v=28" />
   </head>
   <body>
     <header class="site-header">
@@ -671,16 +672,6 @@
             </div>
 
             <div class="tab-panel" data-tab-panel="strasbourg">
-              <p class="region-intro">
-                Nestled on the border of France and Germany with the Rhine running
-                through it, Strasbourg has a rich, blended heritage, from the
-                charming half-timbered houses lining the canals of the Grande
-                Île, to menus filled with Alsatian classics like
-                <em>tarte flambée</em> and local Riesling and natural wines.
-                Strasbourg is also known as the &lsquo;Capital of Christmas&rsquo;
-                and is home to the Christkindelsmärik, one of Europe's oldest and
-                largest Christmas markets.
-              </p>
               <div class="gallery" aria-label="Photos of Strasbourg">
                 <img src="static/images/things-to-do/strasbourg-capitale-de-noel.jpg" alt="Beatrice and Joseph under the Strasbourg Capitale de Noël lights" loading="lazy" />
                 <img src="static/images/things-to-do/strasbourg-petite-france.jpg" alt="Half-timbered houses in La Petite France" loading="lazy" />
@@ -690,22 +681,53 @@
                 <img src="static/images/things-to-do/strasbourg-saint-paul-boat.jpg" alt="Saint-Paul church seen from the river" loading="lazy" />
                 <img src="static/images/things-to-do/strasbourg-river.jpg" alt="Houseboats along the river at dusk" loading="lazy" />
               </div>
+
+              <section class="stay-strasbourg" aria-labelledby="stayStrasbourgTitle">
+                <div class="stay-text">
+                  <p class="card-kicker">Where to stay</p>
+                  <h3 class="subhead" id="stayStrasbourgTitle">Staying in Strasbourg</h3>
+                  <p>
+                    Without a car, we recommend staying in the city centre or
+                    near the Place des Halles shopping centre. Both are within
+                    walking distance of the city centre,
+                    where the Strasbourg wedding and pre-wedding events will take
+                    place.
+                  </p>
+                  <p class="stay-legend"><span class="stay-swatch" aria-hidden="true"></span>Our favourite area to stay</p>
+                </div>
+                <div class="stay-map" id="stayMap" role="img" aria-label="Map of central Strasbourg with the recommended area to stay outlined: the old town on the Grande Île, the Neustadt around Place de la République and the Krutenau, with the Mairie de quartier Centre-ville (where the civil ceremony takes place) near Place Broglie, and the train station and Place des Halles just to the west."></div>
+              </section>
+
+              <section class="favourites" aria-labelledby="favouritesTitle">
+                <p class="card-kicker">From us to you</p>
+                <h3 class="subhead" id="favouritesTitle">Our favourite places</h3>
+                <p>
+                  The restaurants, bars, caf&eacute;s and corners of Strasbourg
+                  we keep going back to, all saved on one map. Open it on your
+                  phone and save the list to have it with you while you explore.
+                </p>
+                <a class="btn" href="https://www.google.com/maps/@48.5836786,7.7491067,16.48z/data=!4m2!11m1!2sbIFhnunG22yc-Cyq2ejw-g?entry=ttu" target="_blank" rel="noopener noreferrer">See our list on Google Maps</a>
+              </section>
+
+              <section class="todo-strasbourg" aria-labelledby="todoStrasbourgTitle">
+                <p class="card-kicker">Things to do</p>
+                <h3 class="subhead" id="todoStrasbourgTitle">What to do in Strasbourg</h3>
               <div class="grid two-col">
-                <article class="card">
-                  <img class="card-img" src="static/images/things-to-do/petit-train-cathedral.jpg" alt="Le Petit Train outside the Cathedral" loading="lazy" />
-                  <p class="card-kicker">By train <span class="kid-badge">Kid-friendly</span></p>
-                  <h3>Le Petit Train de Strasbourg</h3>
-                  <p>Departs from two spots outside the Cathédrale Notre-Dame. Runs 35&ndash;45 minutes with commentary in many languages including French, English and Italian.</p>
-                  <p>The easiest way for children (and tired feet) to see the old town: no walking required, and the same sights as the Groom's walking tour.</p>
-                  <p class="price">€9 adults &middot; €7 children &middot; under 5s free</p>
-                  <a href="https://petit-train-strasbourg.fr/" target="_blank" rel="noopener noreferrer">petit-train-strasbourg.fr &rarr;</a>
-                </article>
                 <article class="card">
                   <img class="card-img" src="static/images/things-to-do/strasbourg-cathedral-view.jpg" alt="View over Strasbourg from the Cathedral platform" loading="lazy" />
                   <p class="card-kicker">By foot</p>
-                  <h3>Climb the Cathedral</h3>
-                  <p>Climb the Cathedral's 330 steps to the platform and guard house. No pre-booking required, just rock up.</p>
-                  <p class="price">€10 adults &middot; €6 children</p>
+                  <h3>Climb and visit the Cathedral</h3>
+                  <p>Step inside the Cathédrale Notre-Dame, free to visit, and don't miss its famous astronomical clock, whose figures come to life every day at 12:30 (small fee, tickets on the day).</p>
+                  <p>Then climb the Cathedral's 330 steps to the platform and guard house for the best view in town. No pre-booking required, just rock up.</p>
+                  <p class="price">Climb: €10 adults &middot; €6 children</p>
+                </article>
+                <article class="card">
+                  <img class="card-img" style="object-position: 50% 45%" src="static/images/things-to-do/tarte-flambee.jpg" alt="A tarte flambée topped with crème fraîche, onions and lardons on a wooden board" loading="lazy" />
+                  <p class="photo-credit">Photo: Papilles &amp; Pupilles</p>
+                  <p class="card-kicker">Food &amp; drink</p>
+                  <h3>Alsatian food</h3>
+                  <p>Hearty, generous and made for sharing. Don't leave without trying a <em>tarte flambée</em> (thin, crispy and topped with crème fraîche, onions and lardons), a <em>choucroute garnie</em>, some pungent Munster cheese and a slice of <em>kougelhopf</em>. Wash it down with a crisp Riesling, a Crémant d'Alsace or a local beer.</p>
+                  <p>For the full experience, find a <em>winstub</em>, a cosy wood-panelled wine tavern, and book ahead for dinner.</p>
                 </article>
                 <article class="card">
                   <img class="card-img" src="static/images/things-to-do/batorama-boat.jpg" alt="A Batorama sightseeing boat" loading="lazy" />
@@ -723,16 +745,21 @@
                   <a href="https://visiting.europarl.europa.eu/en/visitor-offer/strasbourg/hemicycle" target="_blank" rel="noopener noreferrer">Book a visit &rarr;</a>
                 </article>
                 <article class="card">
+                  <img class="card-img" src="static/images/things-to-do/petit-train-cathedral.jpg" alt="Le Petit Train outside the Cathedral" loading="lazy" />
+                  <p class="card-kicker">By train <span class="kid-badge">Kid-friendly</span></p>
+                  <h3>Le Petit Train de Strasbourg</h3>
+                  <p>Departs from two spots outside the Cathédrale Notre-Dame. Runs 35&ndash;45 minutes with commentary in many languages including French, English and Italian.</p>
+                  <p>The easiest way for children (and tired feet) to see the old town: no walking required, and the same sights as the Groom's walking tour.</p>
+                  <p class="price">€9 adults &middot; €7 children &middot; under 5s free</p>
+                  <a href="https://petit-train-strasbourg.fr/" target="_blank" rel="noopener noreferrer">petit-train-strasbourg.fr &rarr;</a>
+                </article>
+                <article class="card">
                   <p class="card-kicker">With kids <span class="kid-badge">Kid-friendly</span></p>
                   <h3>Free pushchair loan</h3>
                   <p>The Strasbourg Tourist Office can lend you a folding pushchair for the day, free of charge (subject to availability; €50 deposit).</p>
                 </article>
-                <article class="card">
-                  <p class="card-kicker">Where to stay</p>
-                  <h3>Staying in Strasbourg</h3>
-                  <p>Without a car, we recommend staying in the city centre, near the train station, or near the Place des Halles shopping centre. All are within walking distance of the city centre, where the Strasbourg wedding and pre-wedding events will take place.</p>
-                </article>
               </div>
+              </section>
             </div>
 
             <div class="tab-panel" data-tab-panel="alsace" hidden>
@@ -761,6 +788,34 @@
             </div>
 
             <div class="tab-panel" data-tab-panel="champagne" hidden>
+              <section class="text-section" aria-labelledby="stayChampagneTitle">
+                <p class="card-kicker">Where to stay</p>
+                <h3 class="subhead" id="stayChampagneTitle">Staying on in Champagne</h3>
+                <p>
+                  If you'd like to stay on after the wedding, these are our
+                  three favourite bases for exploring the region:
+                </p>
+                <ul class="stay-list">
+                  <li><strong>Reims</strong>, the Champagne capital, with its cathedral, the grand Champagne houses and plenty of hotels and restaurants.</li>
+                  <li><strong>&Eacute;pernay</strong>, in the heart of the vineyards, home to the famous Avenue de Champagne.</li>
+                  <li><strong>Ch&acirc;lons-en-Champagne</strong>, the closest to the ch&acirc;teau, a pretty, quieter town of canals and markets.</li>
+                </ul>
+              </section>
+
+              <section class="favourites" aria-labelledby="favouritesChampagneTitle">
+                <p class="card-kicker">From us to you</p>
+                <h3 class="subhead" id="favouritesChampagneTitle">Our favourite places</h3>
+                <p>
+                  The Champagne houses, restaurants and spots we love, all saved
+                  on one map. Open it on your phone and save the list to have it
+                  with you while you explore.
+                </p>
+                <a class="btn" href="https://www.google.com/maps/@49.0,4.1,10z/data=!4m2!11m1!2sbIFhnunG22yc-Cyq2ejw-g?entry=ttu" target="_blank" rel="noopener noreferrer">See our list on Google Maps</a>
+              </section>
+
+              <section class="todo-strasbourg" aria-labelledby="todoChampagneTitle">
+                <p class="card-kicker">Things to do</p>
+                <h3 class="subhead" id="todoChampagneTitle">What to do in Champagne</h3>
               <div class="grid two-col">
                 <article class="card">
                   <p class="card-kicker">Local life</p>
@@ -778,12 +833,13 @@
                 </article>
                 <article class="card">
                   <p class="card-kicker">Something special</p>
-                  <h3>Champagne by hot-air balloon</h3>
-                  <p>See Champagne and its heritage from above, with a planned take-off from Taissy near Reims. The experience lasts 3 to 3&frac12; hours.</p>
-                  <p class="price">From €249</p>
-                  <a href="https://www.franceballoons.com/en/to-book/champagne-by-balloon/" target="_blank" rel="noopener noreferrer">franceballoons.com &rarr;</a>
+                  <h3>Visit a Champagne cellar</h3>
+                  <p>You can't come to Champagne without a tour and tasting! In Reims, the grand houses of <strong>Pommery</strong> and <strong>Veuve Clicquot</strong> offer tours of their vast chalk cellars, carved deep underground and listed as a UNESCO World Heritage site.</p>
+                  <p>For something more personal, visit one of the smaller family producers: there are over 400 in Champagne, and many welcome visitors for a tasting with the people who make the wine. Booking ahead is recommended everywhere.</p>
+                  <p><a href="https://www.champagnepommery.com/" target="_blank" rel="noopener noreferrer">Pommery &rarr;</a> &nbsp;&middot;&nbsp; <a href="https://www.veuveclicquot.com/" target="_blank" rel="noopener noreferrer">Veuve Clicquot &rarr;</a></p>
                 </article>
               </div>
+              </section>
             </div>
           </div>
         </section>
@@ -816,6 +872,7 @@
       <button class="lightbox-nav lightbox-next" aria-label="Next photo">&rsaquo;</button>
     </dialog>
 
-    <script src="static/js/script.js?v=27"></script>
+    <script src="static/vendor/leaflet/leaflet.js"></script>
+    <script src="static/js/script.js?v=28"></script>
   </body>
 </html>

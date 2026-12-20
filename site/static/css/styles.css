@@ -1338,6 +1338,145 @@ section[id],
   scroll-snap-align: start;
 }
 
+.photo-credit {
+  margin: -0.6rem 0 0.8rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.todo-strasbourg {
+  margin-top: 3.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.todo-strasbourg .subhead {
+  margin: 0 0 1.5rem;
+}
+
+/* Our favourite places (Google Maps list) */
+.favourites,
+.text-section {
+  margin-top: 3.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.favourites > p,
+.text-section > p,
+.stay-list {
+  max-width: 46rem;
+}
+
+.text-section .subhead,
+.favourites .subhead {
+  margin: 0 0 0.8rem;
+}
+
+.favourites .btn {
+  margin-top: 0.6rem;
+}
+
+.stay-list {
+  padding-left: 1.2rem;
+}
+
+.stay-list li {
+  margin-bottom: 0.5rem;
+}
+
+/* first block of a tab panel sits right under the tabs */
+.tab-panel > section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Staying in Strasbourg: text + map */
+.stay-strasbourg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 2.5rem;
+  align-items: center;
+  margin-top: 3.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.stay-strasbourg .subhead {
+  margin: 0 0 0.8rem;
+}
+
+.stay-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.stay-swatch {
+  width: 28px;
+  height: 16px;
+  border: 3px solid var(--blue);
+  border-radius: 4px;
+  background: rgba(47, 123, 224, 0.12);
+}
+
+.stay-map {
+  height: 440px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--paper-2);
+  z-index: 0;
+}
+
+/* soften the OpenStreetMap colours to sit with the site's palette */
+.stay-map .leaflet-tile-pane {
+  filter: saturate(0.45) sepia(0.12) brightness(1.03) contrast(0.95);
+}
+
+.stay-map .leaflet-control-attribution {
+  font-size: 10px;
+}
+
+.stay-label {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  box-shadow: 0 2px 6px rgba(40, 30, 20, 0.12);
+}
+
+.stay-label-main {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.stay-label::before {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .stay-strasbourg {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .stay-map {
+    height: 360px;
+  }
+}
+
 /* ---------- Travel ---------- */
 
 .table-wrap {
