@@ -114,6 +114,15 @@ h4 {
   color: var(--muted);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---------- Header ---------- */
 
 .site-header {
@@ -397,6 +406,7 @@ section[id],
 #venue { --accent: var(--ochre); --wave: url("../images/crayon/wave-orange.webp"); }
 #faq { --accent: var(--teal); --wave: url("../images/crayon/wave-teal-loop.webp"); }
 #things-to-do { --accent: var(--red); --wave: url("../images/crayon/wave-blue-red.webp"); }
+#dress-code { --accent: var(--orange); --wave: url("../images/crayon/wave-orange.webp"); }
 #travel { --accent: var(--blue); --wave: url("../images/crayon/wave-yellow.webp"); }
 #rsvp { --accent: var(--yellow); --wave: url("../images/crayon/wave-blue-red.webp"); }
 
@@ -441,6 +451,11 @@ section[id],
 #travel {
   --ornament: url("../images/crayon/dashes.webp");
   --orn-w: 42px; --orn-h: 35px; --orn-top: -8px; --orn-rot: -6deg;
+}
+
+#dress-code {
+  --ornament: url("../images/crayon/confetti.webp");
+  --orn-w: 62px; --orn-h: 40px; --orn-top: -14px;
 }
 
 /* the teal wave has a loop, so give it a little more room */
@@ -618,6 +633,11 @@ section[id],
   background: rgba(47, 123, 224, 0.12);
   color: var(--blue);
   font-size: 1.3rem;
+}
+
+/* let the long email address wrap on phones */
+.help-banner a {
+  overflow-wrap: anywhere;
 }
 
 .help-banner p {
@@ -1281,6 +1301,53 @@ section[id],
   color: var(--muted);
 }
 
+/* ---------- Dress code ---------- */
+
+/* the intro follows straight on from the banner */
+#dress-code .page-body {
+  padding-top: 1rem;
+}
+
+/* no room for the squiggle beside the title on phones */
+@media (max-width: 600px) {
+  #dress-code .page-hero h1::before {
+    display: none;
+  }
+}
+
+.dress-intro {
+  max-width: 640px;
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+
+.dress-boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 440px));
+  justify-content: center;
+  gap: clamp(1.5rem, 6vw, 5rem);
+}
+
+.dress-board {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  cursor: zoom-in;
+  box-shadow: 0 14px 30px rgba(40, 30, 20, 0.12);
+}
+
+.dress-board img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dress-board:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
 /* ---------- Things to do ---------- */
 
 .tabs {
@@ -1605,6 +1672,19 @@ section[id],
   }
 }
 
+/* small laptops and tablets: keep the full menu on one line */
+@media (min-width: 801px) and (max-width: 1000px) {
+  .nav-links {
+    gap: 0.85rem;
+  }
+
+  .nav-links a {
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 800px) {
   .two-col,
   .about-content,
@@ -1656,6 +1736,10 @@ section[id],
   .photo-pile {
     width: 92%;
     margin-bottom: 1rem;
+  }
+
+  .dress-boards {
+    grid-template-columns: minmax(0, 480px);
   }
 
   .venue-wall {

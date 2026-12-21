@@ -13,8 +13,8 @@ if (menuButton && navLinks) {
   });
 }
 
-// Single-page navigation: "#travel" and "#things-to-do" show their own view,
-// any other hash shows the main view and scrolls to that section.
+// Single-page navigation: a hash matching a view (e.g. "#travel") shows that
+// view, any other hash shows the main view and scrolls to that section.
 const views = [...document.querySelectorAll(".view")];
 const baseTitle = document.title;
 let currentView = null;
@@ -101,13 +101,16 @@ if (photoPile) {
   });
 }
 
-// Venue photo wall: click a tile to view it full screen
-const venueWall = document.getElementById("venueWall");
+// Venue photo wall and dress code boards: click a picture to view it full
+// screen; previous/next stay within the group it was opened from
+const lightboxGroups = ["#venueWall .wall-tile", "#dressBoards .dress-board"]
+  .map((selector) => [...document.querySelectorAll(selector)])
+  .filter((group) => group.length);
 const lightbox = document.getElementById("lightbox");
-if (venueWall && lightbox && typeof lightbox.showModal === "function") {
-  const tiles = [...venueWall.querySelectorAll(".wall-tile")];
+if (lightboxGroups.length && lightbox && typeof lightbox.showModal === "function") {
   const lbImg = lightbox.querySelector("img");
   const lbCaption = lightbox.querySelector("figcaption");
+  let tiles = lightboxGroups[0];
   let current = 0;
 
   const show = (index) => {
@@ -118,19 +121,22 @@ if (venueWall && lightbox && typeof lightbox.showModal === "function") {
     lbCaption.innerHTML = tiles[current].querySelector("figcaption").innerHTML;
   };
 
-  tiles.forEach((tile, i) => {
-    tile.tabIndex = 0;
-    tile.setAttribute("role", "button");
-    const open = () => {
-      show(i);
-      lightbox.showModal();
-    };
-    tile.addEventListener("click", open);
-    tile.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        open();
-      }
+  lightboxGroups.forEach((group) => {
+    group.forEach((tile, i) => {
+      tile.tabIndex = 0;
+      tile.setAttribute("role", "button");
+      const open = () => {
+        tiles = group;
+        show(i);
+        lightbox.showModal();
+      };
+      tile.addEventListener("click", open);
+      tile.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          open();
+        }
+      });
     });
   });
 
