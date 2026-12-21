@@ -458,6 +458,13 @@ section[id],
   --orn-w: 62px; --orn-h: 40px; --orn-top: -14px;
 }
 
+/* no room for the dots beside this long title on phones */
+@media (max-width: 480px) {
+  #about h2::before {
+    display: none;
+  }
+}
+
 /* the teal wave has a loop, so give it a little more room */
 #faq h2::after {
   width: 150px;
