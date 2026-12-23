@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="x-apple-disable-message-reformatting" />
+<meta name="color-scheme" content="light only" />
+<meta name="supported-color-schemes" content="light only" />
+<title>{{subject}}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; padding: 0; background: #f6f1e6; }
+  a { color: #1f45c8; }
+  .serif { font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif; }
+  .sans { font-family: Jost, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  @media (max-width: 620px) {
+    .container { width: 100% !important; }
+    .pad { padding-left: 24px !important; padding-right: 24px !important; }
+    .title { font-size: 34px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f6f1e6;">
+  <!-- preheader: the grey preview line shown in the inbox -->
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f6f1e6;">{{preheader}}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f1e6;">
+    <tr>
+      <td align="center" style="padding:28px 12px;">
+        <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#fefdf5;border:1px solid #e6dfd1;border-radius:6px;">
+
+          <!-- monogram -->
+          <tr>
+            <td class="pad" align="center" style="padding:30px 48px 18px;">
+              <div class="serif" style="font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-size:30px;line-height:1;color:#1d1c1a;">B &amp; J</div>
+              <div class="sans" style="font-family:Jost,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#6a645b;padding-top:10px;">1st May 2027 &middot; Ch&acirc;teau de Mairy</div>
+            </td>
+          </tr>
+
+          <!-- header photo -->
+          {{image_block}}
+
+          <!-- title -->
+          <tr>
+            <td class="pad" align="center" style="padding:34px 48px 4px;">
+              <div class="sans" style="font-family:Jost,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#d8283b;">{{kicker}}</div>
+              <h1 class="serif title" style="margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:40px;line-height:1.1;color:#1d1c1a;">{{title}}</h1>
+              <img src="{{asset_base}}/static/email/wave.png" width="150" alt="" style="display:block;width:150px;height:auto;margin:14px auto 0;border:0;" />
+            </td>
+          </tr>
+
+          <!-- body -->
+          <tr>
+            <td class="pad sans" style="padding:22px 48px 8px;font-family:Jost,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#1d1c1a;">
+              {{body}}
+            </td>
+          </tr>
+
+          <!-- sign-off -->
+          <tr>
+            <td class="pad" align="center" style="padding:18px 48px 36px;">
+              {{closing_photo}}
+              <div class="serif" style="font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:italic;font-size:26px;color:#1d1c1a;">{{closing}}</div>
+              <div class="sans" style="font-family:Jost,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;color:#6a645b;padding-top:4px;">{{signature}}</div>
+              {{footer_button}}
+            </td>
+          </tr>
+        </table>
+
+        <!-- footer -->
+        <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+          <tr>
+            <td class="pad sans" align="center" style="padding:20px 48px;font-family:Jost,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6a645b;">
+              You're receiving this because you're invited to our wedding.<br />
+              Questions? Just reply to this email.
+              &middot; <a href="{{unsubscribe_url}}" style="color:#6a645b;">Stop these updates</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -1,3 +1,13 @@
 node_modules/
 site-encrypted/
 .staticrypt.json
+
+# email secrets
+credentials.json
+token.json
+.env
+tools/newsletter/guests.csv
+tools/newsletter/out/
+# real issues can contain the site password, and this repo is public
+tools/newsletter/issues/*
+!tools/newsletter/issues/example.md
