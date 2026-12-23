@@ -44,7 +44,8 @@ Copy `issues/example.md`. The header sets the subject, the inbox preview line
 (`preheader`), the small red `kicker`, the `title` and the header `image`
 (a file in `site/static/email/`, or `none`). Optional header lines: `photos`
 (a row of photos, `file.jpg | description ; file2.jpg | description`),
-`closing_photo` (one photo above the sign-off), `closing` and `signature` (the sign-off), and `footer_button: no`. The body uses:
+`closing_photo` (one photo above the sign-off), `closing` and `signature` (the sign-off), `footer_button: no`, and
+`lang: fr` for a French letter (date line and footer switch to French). The body uses:
 
 | Write | Get |
 |---|---|
@@ -73,7 +74,9 @@ python3 tools/newsletter/newsletter.py send tools/newsletter/issues/example.md -
 ```
 
 `guests.csv` is gitignored. It needs an `email` column, and can also have
-`name` and `unsubscribed` (put `yes` for anyone who asked to stop).
+`name`, `unsubscribed` (put `yes` for anyone who asked to stop) and `lang`.
+Put `fr` in `lang` for French guests; empty means English. A `lang: fr` issue only
+goes to the `fr` guests, and an English one only to the others.
 
 Each guest gets their own email, with no shared recipient list. Successful
 sends are logged in `out/<issue>-sent.txt`, so re-running after an error only

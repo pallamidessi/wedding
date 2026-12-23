@@ -35,6 +35,36 @@ LOCAL_ASSETS = "http://localhost:8000"
 SANS = "Jost,'Helvetica Neue',Helvetica,Arial,sans-serif"
 SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif"
 
+# the fixed wording around a letter, picked by the issue's "lang:" line
+WORDS = {
+    "en": {
+        "date_line": "1st May 2027 · Château de Mairy",
+        "why": "You're receiving this because you're invited to our wedding.",
+        "questions": "Questions? Just reply to this email.",
+        "stop": "Stop these updates",
+        "stop_subject": "Please stop the wedding updates",
+        "text_footer": "Reply to this email with any questions, or to stop these updates.",
+        "website": "Visit our website",
+        "kicker": "Wedding news",
+        "closing": "See you in Champagne!",
+        "signature": "With love, Beatrice & Joseph",
+        "no_name": "there",
+    },
+    "fr": {
+        "date_line": "1er mai 2027 · Château de Mairy",
+        "why": "Vous recevez cet e-mail car vous êtes invités à notre mariage.",
+        "questions": "Une question\u00a0? Répondez simplement à cet e-mail.",
+        "stop": "Ne plus recevoir ces nouvelles",
+        "stop_subject": "Merci de ne plus m'envoyer les nouvelles du mariage",
+        "text_footer": "Répondez à cet e-mail pour toute question, ou pour ne plus recevoir ces nouvelles.",
+        "website": "Visiter notre site",
+        "kicker": "Nouvelles du mariage",
+        "closing": "À très vite en Champagne\u00a0!",
+        "signature": "Avec tout notre amour, Beatrice & Joseph",
+        "no_name": "à vous",
+    },
+}
+
 
 # ---------------------------------------------------------------- settings
 
@@ -73,6 +103,9 @@ def read_issue(path: Path) -> tuple[dict, str]:
     for key in ("subject", "title"):
         if not meta.get(key):
             sys.exit(f"{path}: the header needs a '{key}:' line")
+    meta["lang"] = meta.get("lang", "en").lower()
+    if meta["lang"] not in WORDS:
+        sys.exit(f"{path}: lang must be one of {', '.join(WORDS)}")
     return meta, match.group(2).strip()
 
 
@@ -96,7 +129,7 @@ def body_to_html(body: str) -> str:
         if button:
             label, url = html.escape(button.group(1)), html.escape(button.group(2))
             out.append(
-                '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px;">'
+                '<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:6px auto 22px;">'
                 '<tr><td style="border-radius:999px;background:#1d1c1a;">'
                 f'<a href="{url}" style="display:inline-block;padding:13px 26px;font-family:{SANS};font-size:12px;'
                 'font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#ffffff;text-decoration:none;">'
@@ -116,7 +149,10 @@ def body_to_html(body: str) -> str:
                        'style="margin:4px 0 20px;"><tr><td style="background:#ffffff;border:1px solid #e6dfd1;'
                        f'border-left:4px solid #2f7be0;border-radius:6px;padding:14px 18px;">{inner}</td></tr></table>')
         else:
-            out.append(f'<p style="margin:0 0 16px;">{inline(" ".join(lines))}</p>')
+            # a line that is all bold gets a line of its own, sized so about 70 characters fit
+            parts = [f'<span style="display:block;font-size:15px;">{inline(l.strip())}</span>'
+                     if len(lines) > 1 and re.fullmatch(r"\*\*[^*]+\*\*", l.strip()) else inline(l) for l in lines]
+            out.append(f'<p style="margin:0 0 16px;">{" ".join(parts)}</p>')
     return "\n".join(out)
 
 
@@ -138,6 +174,7 @@ def photo_list(meta: dict, key: str = "photos") -> list[tuple[str, str]]:
 
 
 def render(meta: dict, body: str, asset_base: str, unsubscribe_url: str, first_name: str) -> tuple[str, str]:
+    words = WORDS[meta["lang"]]
     body = body.replace("{first_name}", first_name)
     image = meta.get("image", "header-chateau.jpg")
     image_block = ""
@@ -155,8 +192,8 @@ def render(meta: dict, body: str, asset_base: str, unsubscribe_url: str, first_n
             for name, alt in photos)
         image_block += ('<tr><td style="padding:6px 36px 0;"><table role="presentation" width="100%" cellpadding="0" '
                         f'cellspacing="0" border="0"><tr>{cells}</tr></table></td></tr>')
-    closing = meta.get("closing", "See you in Champagne!")
-    signature = meta.get("signature", "With love, Beatrice & Joseph")
+    closing = meta.get("closing", words["closing"])
+    signature = meta.get("signature", words["signature"])
     closing_photo = ""
     for name, alt in photo_list(meta, "closing_photo"):
         closing_photo += (f'<img src="{asset_base}/static/email/{html.escape(name)}" width="380" alt="{html.escape(alt)}" '
@@ -167,15 +204,17 @@ def render(meta: dict, body: str, asset_base: str, unsubscribe_url: str, first_n
             '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px auto 0;"><tr>'
             f'<td style="border-radius:999px;background:#1d1c1a;"><a href="{SITE_URL}" style="display:inline-block;'
             f'padding:13px 26px;font-family:{SANS};font-size:12px;font-weight:600;letter-spacing:2px;'
-            'text-transform:uppercase;color:#ffffff;text-decoration:none;">Visit our website</a></td></tr></table>')
+            'text-transform:uppercase;color:#ffffff;text-decoration:none;">' + words["website"] + '</a></td></tr></table>')
     values = {
+        "lang": meta["lang"],
+        **{key: html.escape(words[key], quote=False) for key in ("date_line", "why", "questions", "stop")},
         "closing_photo": closing_photo,
         "closing": html.escape(closing),
         "signature": html.escape(signature),
         "footer_button": footer_button,
         "subject": html.escape(meta["subject"]),
         "preheader": html.escape(meta.get("preheader", "")),
-        "kicker": html.escape(meta.get("kicker", "Wedding news")),
+        "kicker": html.escape(meta.get("kicker", words["kicker"])),
         "title": html.escape(meta["title"]),
         "image_block": image_block,
         "body": body_to_html(body),
@@ -185,15 +224,14 @@ def render(meta: dict, body: str, asset_base: str, unsubscribe_url: str, first_n
     page = (HERE / "template.html").read_text(encoding="utf-8")
     page = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], page)
     text = (f"{meta['title']}\n\n{body_to_text(body)}\n\n{closing}\n{signature}\n"
-            f"{SITE_URL}\n\nYou're receiving this because you're invited to our wedding. "
-            f"Reply to this email with any questions, or to stop these updates.\n")
+            f"{SITE_URL}\n\n{words['why']} {words['text_footer']}\n")
     return page, text
 
 
 # ---------------------------------------------------------------- sending
 
-def unsubscribe_mailto(reply_to: str) -> str:
-    return f"mailto:{reply_to}?subject=" + urllib.parse.quote("Please stop the wedding updates")
+def unsubscribe_mailto(reply_to: str, lang: str) -> str:
+    return f"mailto:{reply_to}?subject=" + urllib.parse.quote(WORDS[lang]["stop_subject"])
 
 
 def mailgun_send(env: dict, to: str, subject: str, page: str, text: str, tag: str) -> str:
@@ -208,7 +246,6 @@ def mailgun_send(env: dict, to: str, subject: str, page: str, text: str, tag: st
         ("html", page),
         ("text", text),
         ("h:Reply-To", reply_to),
-        ("h:List-Unsubscribe", f"<{unsubscribe_mailto(reply_to)}>"),
         ("o:tag", tag),
         # no click/open tracking: links stay as written and nothing is rewritten
         ("o:tracking", "no"),
@@ -253,8 +290,12 @@ def read_guests(path: Path) -> list[dict]:
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
             print(f"  skipping invalid address: {email}")
             continue
+        lang = row.get("lang", "").lower() or "en"
+        if lang not in WORDS:
+            sys.exit(f"{path}: {email} has lang '{lang}', use one of {', '.join(WORDS)} (empty means en)")
         seen.add(email)
-        guests.append({"email": email, "first_name": (row.get("name", "").split() or ["there"])[0]})
+        guests.append({"email": email, "lang": lang,
+                       "first_name": (row.get("name", "").split() or [WORDS[lang]["no_name"]])[0]})
     return guests
 
 
@@ -263,7 +304,7 @@ def read_guests(path: Path) -> list[dict]:
 def cmd_preview(args, env) -> None:
     meta, body = read_issue(args.issue)
     reply_to = env.get("NEWSLETTER_REPLY_TO", "you@example.com")
-    page, text = render(meta, body, LOCAL_ASSETS if args.local else SITE_URL, unsubscribe_mailto(reply_to), "Joseph")
+    page, text = render(meta, body, LOCAL_ASSETS if args.local else SITE_URL, unsubscribe_mailto(reply_to, meta["lang"]), "Joseph")
     OUT.mkdir(exist_ok=True)
     target = OUT / f"{args.issue.stem}.html"
     target.write_text(page, encoding="utf-8")
@@ -279,14 +320,17 @@ def cmd_send(args, env) -> None:
 
     if args.test:
         to = need(env, "NEWSLETTER_TEST_TO")
-        page, text = render(meta, body, SITE_URL, unsubscribe_mailto(reply_to), "Joseph")
+        page, text = render(meta, body, SITE_URL, unsubscribe_mailto(reply_to, meta["lang"]), "Joseph")
         print(mailgun_send(env, to, "[TEST] " + meta["subject"], page, text, tag + "-test"))
         print(f"Test sent to {to}")
         return
 
     if not args.guests:
         sys.exit("Use --test to send to yourself, or --guests guests.csv for the real list.")
-    guests = read_guests(args.guests)
+    everyone = read_guests(args.guests)
+    guests = [g for g in everyone if g["lang"] == meta["lang"]]
+    if len(everyone) > len(guests):
+        print(f"This issue is in '{meta['lang']}': leaving out {len(everyone) - len(guests)} guests who get another language.")
     log = OUT / f"{args.issue.stem}-sent.txt"
     already = set(log.read_text().split()) if log.exists() else set()
     todo = [g for g in guests if g["email"] not in already]
@@ -301,7 +345,7 @@ def cmd_send(args, env) -> None:
         sys.exit("Not sent.")
     OUT.mkdir(exist_ok=True)
     for i, guest in enumerate(todo, 1):
-        page, text = render(meta, body, SITE_URL, unsubscribe_mailto(reply_to), guest["first_name"])
+        page, text = render(meta, body, SITE_URL, unsubscribe_mailto(reply_to, meta["lang"]), guest["first_name"])
         mailgun_send(env, guest["email"], meta["subject"], page, text, tag)
         with log.open("a") as handle:
             handle.write(guest["email"] + "\n")
