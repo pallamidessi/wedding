@@ -282,6 +282,8 @@ def read_guests(path: Path) -> list[dict]:
     guests, seen = [], set()
     for row in rows:
         row = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+        if row.get("send", "").lower() not in ("", "yes"):
+            continue
         email = row.get("email", "").lower()
         if not email or email in seen:
             continue

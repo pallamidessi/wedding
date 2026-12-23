@@ -38,6 +38,12 @@ through the `Reply-To` header.
 
    Fill in `.env`. It's gitignored and never committed.
 
+## Replies
+
+`NEWSLETTER_REPLY_TO` is `hello@mail.beatriceandjoseph.wedding`. A Mailgun route
+(Mailgun > Receiving, EU region) forwards that address to both of us, so the
+Mailgun account has to stay open for replies to arrive.
+
 ## Writing an issue
 
 Copy `issues/example.md`. The header sets the subject, the inbox preview line
@@ -73,7 +79,11 @@ python3 tools/newsletter/newsletter.py send tools/newsletter/issues/example.md -
 python3 tools/newsletter/newsletter.py send tools/newsletter/issues/example.md --guests tools/newsletter/guests.csv --for-real
 ```
 
-`guests.csv` is gitignored. It needs an `email` column, and can also have
+To pick who gets it and in which language, run
+`python3 tools/newsletter/guest_editor.py` and open http://localhost:8002. It
+edits `guests.csv` and never sends anything.
+
+`guests.csv` is gitignored. A `send` column with `no` skips that guest. It needs an `email` column, and can also have
 `name`, `unsubscribed` (put `yes` for anyone who asked to stop) and `lang`.
 Put `fr` in `lang` for French guests; empty means English. A `lang: fr` issue only
 goes to the `fr` guests, and an English one only to the others.

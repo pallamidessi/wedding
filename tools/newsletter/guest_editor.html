@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guest list</title>
+<style>
+  :root { --paper:#fefdf5; --paper2:#f6f1e6; --ink:#1d1c1a; --muted:#6a645b; --line:#e6dfd1; --blue:#1f45c8; --red:#d8283b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper2); color:var(--ink); font:15px/1.4 Jost,"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  header { position:sticky; top:0; z-index:1; background:var(--paper); border-bottom:1px solid var(--line); padding:14px 20px; }
+  .bar { max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+  h1 { font:500 26px/1 "Cormorant Garamond",Georgia,serif; margin:0; }
+  #counts { color:var(--muted); flex:1; min-width:240px; }
+  button { font:inherit; cursor:pointer; }
+  #save { border:0; border-radius:99px; background:var(--ink); color:#fff; padding:10px 20px; font-weight:600; }
+  #save:disabled { background:#b9b2a5; cursor:default; }
+  #message { width:100%; margin:0; min-height:1.4em; color:var(--muted); }
+  #message.error { color:var(--red); }
+  #search { font:inherit; padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; flex:1; min-width:160px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
+  .seg button { border:0; background:none; padding:7px 12px; color:var(--muted); white-space:nowrap; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .seg button[aria-pressed=true] { background:var(--blue); color:#fff; }
+  .seg.send button[aria-pressed=true] { background:#23744a; }
+  .seg.send button.no[aria-pressed=true] { background:#8b8377; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+  main { max-width:960px; margin:16px auto 60px; padding:0 20px; }
+  .row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px; align-items:center;
+         background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:9px 12px; margin-bottom:6px; }
+  .row.off { background:transparent; }
+  .row.off .name { color:var(--muted); }
+  .name { font-weight:600; }
+  .sub { font-size:13px; color:var(--muted); }
+  .row input { font:inherit; width:100%; margin-top:5px; padding:5px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .row input.bad { border-color:var(--red); }
+  @media (max-width:700px) { .row { grid-template-columns:1fr auto; } .row > :first-child { grid-column:1/-1; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Guest list</h1><div id="counts"></div><button id="save" disabled>Save list</button>
+  <input id="search" type="search" placeholder="Search a name or email" aria-label="Search" />
+  <div class="seg" id="filter"></div>
+  <p id="message" role="status"></p>
+</div></header>
+<main id="list"></main>
+<script>
+const $ = id => document.getElementById(id);
+const valid = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim());
+let rows = [], dirty = false, filter = "All";
+
+function el(tag, props = {}, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
+function seg(node, options, get, set) {
+  node.classList.add("seg");
+  const buttons = options.map(([value, label, cls]) => {
+    const b = el("button", { type: "button", textContent: label, className: cls || "" });
+    b.onclick = () => set(value);
+    return [value, b];
+  });
+  node.append(...buttons.map(b => b[1]));
+  const paint = () => buttons.forEach(([v, b]) => b.setAttribute("aria-pressed", String(get() === v)));
+  paint(); return paint;
+}
+function say(text, error) { $("message").textContent = text; $("message").className = error ? "error" : ""; }
+function changed() { dirty = true; $("save").disabled = false; say("Unsaved changes"); count(); }
+function count() {
+  const on = rows.filter(r => r.send === "yes"), fr = on.filter(r => r.lang === "fr").length;
+  $("counts").textContent = `Sending ${on.length}: ${on.length - fr} English, ${fr} French · Not sending ${rows.length - on.length}`;
+}
+function card(r) {
+  const row = el("div"), email = el("input", { type: "email", value: r.email, placeholder: "No email yet" });
+  email.setAttribute("aria-label", "Email for " + r.name);
+  const lang = el("div"), send = el("div", { className: "send" });
+  const paintLang = seg(lang, [["en", "🇬🇧 English"], ["fr", "🇫🇷 French"]], () => r.lang, v => { r.lang = v; update(); });
+  const paintSend = seg(send, [["yes", "Send"], ["no", "Don't send", "no"]], () => r.send, v => {
+    if (v === "yes" && r.unsubscribed) return say(r.name + " asked to stop these emails.", true);
+    if (v === "yes" && !valid(r.email)) { say("Add an email for " + r.name + " first.", true); return email.focus(); }
+    r.send = v; update();
+  });
+  const paint = () => { paintLang(); paintSend(); row.className = "row" + (r.send === "yes" ? "" : " off");
+    email.className = r.email && !valid(r.email) ? "bad" : ""; };
+  const update = () => { paint(); changed(); };
+  email.oninput = () => { r.email = email.value.trim(); if (!valid(r.email)) r.send = "no"; update(); };
+  row.append(el("div", {}, el("div", { className: "name", textContent: r.name }),
+    el("div", { className: "sub", textContent: [r.group, r.note, r.unsubscribed && "unsubscribed"].filter(Boolean).join(" · ") }), email), lang, send);
+  paint(); return row;
+}
+function draw() {
+  const q = $("search").value.trim().toLowerCase();
+  const tests = { "All": () => true, "Sending": r => r.send === "yes", "Not sending": r => r.send !== "yes", "No email": r => !r.email, "French": r => r.lang === "fr" };
+  const shown = rows.filter(r => tests[filter](r) && (r.name + " " + r.email + " " + r.group).toLowerCase().includes(q));
+  $("list").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { textContent: "Nobody matches." })]));
+}
+const paintFilter = seg($("filter"), ["All", "Sending", "Not sending", "No email", "French"].map(x => [x, x]), () => filter, v => { filter = v; paintFilter(); draw(); });
+$("search").oninput = draw;
+$("save").onclick = async () => {
+  $("save").disabled = true;
+  try {
+    const response = await fetch("/guests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rows) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    dirty = false; say("Saved to guests.csv");
+  } catch (err) { $("save").disabled = false; say("Not saved: " + err.message, true); }
+};
+addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+fetch("/guests").then(r => r.json()).then(data => {
+  rows = data.map(r => ({ ...r, lang: r.lang === "fr" ? "fr" : "en", send: ["", "yes"].includes(r.send) && valid(r.email) && !r.unsubscribed ? "yes" : "no" }));
+  count(); draw();
+}).catch(() => say("Couldn't load the list.", true));
+</script>
+</body>
+</html>
